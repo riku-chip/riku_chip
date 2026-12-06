@@ -70,7 +70,7 @@ curl -fsSL https://raw.githubusercontent.com/riku-chip/riku_chip/main/packaging/
 This installs the latest release into `~/.local/bin` and verifies its checksum. Variants:
 
 ```bash
-curl -fsSL https://raw.githubusercontent.com/riku-chip/riku_chip/main/packaging/get.sh | sh -s -- v0.2.1               # a specific version
+curl -fsSL https://raw.githubusercontent.com/riku-chip/riku_chip/main/packaging/get.sh | sh -s -- v0.1.0               # a specific version
 curl -fsSL https://raw.githubusercontent.com/riku-chip/riku_chip/main/packaging/get.sh | sudo sh -s -- latest --system  # into /usr/local/bin
 ```
 

@@ -347,7 +347,7 @@ Tells a script what this `riku` can do before it tries:
     "path": "…/tools/xschem/share/xschem/xschem_library/devices",
     "state": "found"
   },
-  "version": "0.2.0",
+  "version": "0.1.0",
   "xschemrc": null
 }
 ```
@@ -466,7 +466,7 @@ jobs:
           path: riku-show.json
 ```
 
-- `get.sh` installs the latest release into `~/.local/bin` and verifies its checksum; pass a version to pin it (`sh -s -- v0.2.0`).
+- `get.sh` installs the latest release into `~/.local/bin` and verifies its checksum; pass a version to pin it (`sh -s -- v0.1.0`).
 - For a pull request, compare the branch against its base instead: `riku diff origin/${{ github.base_ref }} HEAD -f json --ci`.
 - To fail the job on functional changes, drop the `|| echo …`: exit code 1 fails the step. Exit code 2 means Riku could not compare something and should not be ignored.
 - Schematic symbols come from the PDK. If your schematics use PDK symbols, make the PDK available in the job and set `PDK_ROOT` and `PDK` (see [configuration.md](configuration.md#pdk-and-symbol-discovery)); `riku doctor` shows what was found.

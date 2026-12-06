@@ -215,7 +215,7 @@ layout = [
 # … one [[bind]] per schematic transistor
 ```
 
-Riku starts the file with a two-line comment, always in English whatever the language you use, so that people who work in different languages do not rewrite it back and forth. Files written by Riku 0.2.1 or earlier have it in Spanish; they are read the same, and the next `--suggest`, `--update` or change in the viewer rewrites the comment once.
+Riku starts the file with a two-line comment, always in English whatever the language you use, so that people who work in different languages do not rewrite it back and forth. Files written by earlier pre-release builds have it in Spanish; they are read the same, and the next `--suggest`, `--update` or change in the viewer rewrites the comment once.
 
 | Field | Meaning |
 |---|---|

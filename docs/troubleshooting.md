@@ -30,7 +30,7 @@ Common problems, what causes them and what to do. Run `riku doctor` first: it sh
 | A Magic layout has empty sub-cells, with a warning (`compared as empty`) | The `.mag` uses PDK library cells (`sky130_fd_sc_hd__…`) that were not found | Install the PDK, or list the cell folders in `RIKU_MAG_PATH` |
 | No transistors or nets, and **Summary** says to open a sub-cell | The cell has more than 2 million flattened polygons (a whole chip) | Open or compare a sub-cell (`--cell`) |
 | `more than the 50 MB limit; not compared` | Files over 50 MB are not read | Not configurable. Compare a smaller export of the block you changed |
-| Labels or warnings in Spanish while the rest is in English | Riku 0.2.1 or earlier: some layout texts were not translated | Update Riku |
+| Labels or warnings in Spanish while the rest is in English | An earlier pre-release build: some layout texts were not translated | Update Riku |
 
 ## Simulations
 

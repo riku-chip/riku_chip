@@ -3,7 +3,7 @@
 The decisions behind how Riku extracts nets, names devices and runs LVS, written as short records so contributors know why the code is the way it is.
 
 > [!NOTE]
-> The full development history of these decisions, with the measurements and the alternatives that were dropped, is available at the `v0.2.0` tag under `docs/ronda-*` (in Spanish).
+> The full development history of these decisions, with the measurements and the alternatives that were dropped, is available in [commit `8210612`](https://github.com/riku-chip/riku_chip/tree/8210612/docs) under `docs/ronda-*` (in Spanish).
 
 Each note has the same shape: **Context** (the problem), **Decision** (what the code does) and **Consequences** (what follows from it, including the limits). File and function names refer to the current tree.
 
