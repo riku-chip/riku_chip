@@ -50,13 +50,15 @@ A new piece of metal shorted two nets. Riku found it from the layout alone, and 
 
 | Format | Files | What Riku reports |
 |---|---|---|
-| **Xschem** | `.sch` (`.sym` in the viewer) | Components added, removed, renamed or with new parameters; nets that appear or disappear (by name); sub-schematics that changed inside an instance; whether a change was only a visual rearrangement |
+| **Xschem** | `.sch` (`.sym` in the viewer) | Components added, removed, renamed or with new parameters; nets that appear or disappear (by name); sub-schematics that changed inside an instance; whether a change was only a visual rearrangement. Riku draws the schematic and writes its SPICE netlist for the LVS itself, with each version's own symbols and sub-schematics |
 | **GDSII / OASIS** | `.gds`, `.oas` | Which area changed, on which layer and cell, and whether it comes from an instantiated sub-cell. With SKY130, GF180MCU or IHP SG13G2: transistors whose model, W or L changed, and nets that were **opened or shorted** |
 | **Magic** | `.mag` | The same, with Magic's layer names, sub-cells from the same commit, and port changes |
 | **ngspice** | `.raw` | Which signals changed and by how much, separating numerical noise; computed measurements with ngspice syntax |
 
-It also checks a **layout against its schematic (LVS)** at any commit, and shows everything in a
-**desktop viewer** with before/after views. Xschem, KLayout and Magic do not need to be installed.
+It also checks a **layout against its schematic (LVS)** at any commit, building both sides itself: the
+schematic's netlist and the layout's transistors and nets. Everything shows in a **desktop viewer** with
+before/after views. Xschem, KLayout, Magic and Netgen do not need to be installed (Netgen is optional, for
+`riku lvs --netgen`).
 
 ## Installation
 
@@ -193,7 +195,8 @@ Manual LVS  xschem/ota-5t.sch ↔ layout/ota-5t.gds (ota-5t) · worktree
 ```
 
 **`riku open`** — the desktop viewer: before/after views of any diff, the commit graph (press **H**),
-transistors and net highlighting on layouts, waveforms, and a side-by-side LVS view. It needs a desktop;
+schematics with their changes marked and sub-schematics a double-click away, transistors and net
+highlighting on layouts, waveforms, and a side-by-side LVS view. It needs a desktop;
 inside Docker, see [Getting started](https://github.com/riku-chip/riku_chip/blob/main/docs/getting-started.md#in-iic-osic-tools-docker).
 
 | More commands | |

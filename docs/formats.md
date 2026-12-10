@@ -96,6 +96,23 @@ The viewer, images and the LVS netlist use the project's symbols at the same ver
 
 If a side isn't valid UTF-8 or isn't an Xschem file, Riku reports that file as an error. It does not report "everything removed".
 
+### Schematic netlist
+
+For the [LVS](lvs.md), Riku writes the SPICE netlist of a schematic itself, the way Xschem writes it in LVS mode, without Xschem installed. Both LVS modes use it: the manual LVS takes the schematic's transistors and nets from it, and `riku lvs --netgen` gives it to Netgen.
+
+- **Connectivity.** Wires join when they share an end or when the end of one lies on the other. A pin joins the wire that touches it, anywhere along it, and any pin at the same point. Nets with the same name are the same net.
+- **Net names** come from the labels (`lab_pin`, `ipin`, `opin`, `iopin`) and from the `lab` of wires; the rest are named `net1`, `net2`…
+- **Each instance** is written with its symbol's `lvs_format` (or `format` when there is none), with its pins in the symbol's order and its attributes, taking from the symbol's `template` the ones the instance doesn't set. Buses and vectors (`x1[3:0]`, `A[3:0]`) are expanded bit by bit.
+- **Hierarchy.** An instance of a `subcircuit` symbol is written as a `.subckt` with its sub-schematic, once per symbol. The sub-schematic and the symbols come from **the same version** being checked, as in a [diff](#hierarchy).
+- **PDK variables.** `tcleval(…)` attributes, such as the model includes of the PDK's symbols, are expanded with the variables of the PDK's `libs.tech/xschem/xschemrc` (see [configuration.md](configuration.md)).
+- **Left out:** labels, command blocks (`netlist_commands`) and anything marked `spice_ignore` or `lvs_ignore`.
+
+A symbol that can't be found leaves its instance out of the netlist, and an instance whose sub-schematic can't be found is written without a `.subckt` to go with it. Both show as warnings in the LVS result: fix the symbol lookup (`riku doctor` shows it) before trusting the comparison.
+
+**Limits.** There is no Tcl interpreter: `tcleval(…)` supports the arithmetic and the variables the PDK symbols use, but a code block that is a Tcl program (loops, `xschem` commands) is not evaluated.
+
+**Accuracy.** `tools/verify/netlist/compare_xschem.sh` compares Riku's netlist with Xschem's own LVS netlist, through Netgen, on the example schematics that ship with each PDK (up to 60 per PDK). A schematic counts as equivalent when Netgen gives the same verdict for Riku's netlist against Xschem's as for Xschem's against itself. Last run: **SKY130 59 of 60, GF180MCU 59 of 59, IHP SG13G2 59 of 59**. The one difference, `test_carry_lookahead` in SKY130, is a schematic whose code block is a Tcl program (see the limits above).
+
 ## Layouts: GDSII, OASIS and Magic
 
 Riku compares `.gds`, `.oas` and `.mag` files with the same engine. It detects the format from the file content (the GDSII header record, the `%SEMI-OASIS` signature, or a first line of `magic`). So the same design saved as GDSII and as OASIS, or saved with different database units, compares without changes.
