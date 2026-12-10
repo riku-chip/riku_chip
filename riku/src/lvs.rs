@@ -209,7 +209,15 @@ impl Tree {
             if blob.size() > limit {
                 return git2::TreeWalkResult::Ok;
             }
-            let path = temp.0.join(dir).join(entry.name().unwrap_or_default());
+            // Un árbol armado a mano puede traer `..`, rutas absolutas o
+            // `\`: nada de eso puede escribir fuera de la carpeta temporal.
+            let Some(name) = entry.name() else { return git2::TreeWalkResult::Ok };
+            let rel = Path::new(dir).join(name);
+            if !is_safe_relative(&rel) {
+                failed = Some(tr!("lvs.unsafe_path", path = rel.display().to_string()));
+                return git2::TreeWalkResult::Abort;
+            }
+            let path = temp.0.join(rel);
             let written =
                 path.parent().map_or(Ok(()), std::fs::create_dir_all).and_then(|_| std::fs::write(&path, blob.content()));
             if let Err(e) = written {
@@ -224,6 +232,18 @@ impl Tree {
         }
         Ok(Self { root: temp.0.clone(), _temp: Some(temp) })
     }
+}
+
+/// `rel` solo tiene componentes normales (ni `..`, ni `.`, ni raíz o
+/// prefijo de unidad) y ningún `\` ni `:` en sus nombres, que en Windows
+/// separan carpetas o nombran unidades y flujos.
+fn is_safe_relative(rel: &Path) -> bool {
+    rel.components().all(|c| match c {
+        std::path::Component::Normal(name) => {
+            name.to_str().is_some_and(|n| !n.is_empty() && !n.contains(['\\', ':']))
+        }
+        _ => false,
+    })
 }
 
 // ─── Pares ───────────────────────────────────────────────────────────────────
@@ -937,5 +957,42 @@ LVS Done.
         assert_eq!(from_sch.as_ref(), Some(&want));
         assert_eq!(from_gds.as_ref(), Some(&want));
         assert!(tb.is_none());
+    }
+
+    #[test]
+    fn rutas_seguras() {
+        assert!(is_safe_relative(Path::new("xschem/ota.sch")));
+        for bad in ["../x", "a/../../x", "/etc/x", "./x", "a\\..\\x", "C:x", ""] {
+            assert!(!is_safe_relative(Path::new(bad)), "{bad}");
+        }
+    }
+
+    /// Un árbol escrito a mano con `..` (Git y libgit2 no lo arman, pero un
+    /// repositorio ajeno puede traerlo): Tree::commit no escribe fuera de la
+    /// carpeta temporal y avisa.
+    #[test]
+    fn arbol_con_punto_punto_no_sale_de_la_carpeta() {
+        let dir = tempfile::tempdir().unwrap();
+        let repo = git2::Repository::init(dir.path()).unwrap();
+        let odb = repo.odb().unwrap();
+        let blob = repo.blob(b"pwned").unwrap();
+        let name = format!("riku-escape-{}", std::process::id());
+        let tree_with = |entries: &[(&str, &str, git2::Oid)]| {
+            let mut raw = Vec::new();
+            for (mode, name, oid) in entries {
+                raw.extend_from_slice(format!("{mode} {name}\0").as_bytes());
+                raw.extend_from_slice(oid.as_bytes());
+            }
+            odb.write(git2::ObjectType::Tree, &raw).unwrap()
+        };
+        let inner = tree_with(&[("100644", name.as_str(), blob)]);
+        let root = tree_with(&[("40000", "..", inner)]);
+        let tree = repo.find_tree(root).unwrap();
+        let sig = git2::Signature::now("t", "t@t").unwrap();
+        repo.commit(Some("HEAD"), &sig, &sig, "evil", &tree, &[]).unwrap();
+
+        let result = Tree::commit(dir.path(), "HEAD");
+        assert!(result.is_err());
+        assert!(!std::env::temp_dir().join(&name).exists());
     }
 }

@@ -321,7 +321,7 @@ fn add_devices(scene: &mut VcScene, devices: &[crate::devices::Device], text_siz
     let rest = devices.len() - n - p;
     let mut summary = format!("{} ({n} N, {p} P", devices.len());
     if rest > 0 {
-        summary.push_str(&format!(", {rest} otros"));
+        summary.push_str(&crate::lang::t!(", {rest} other", ", {rest} otros"));
     }
     summary.push(')');
     Some(summary)
