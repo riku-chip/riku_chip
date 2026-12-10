@@ -239,9 +239,7 @@ impl Tree {
 /// separan carpetas o nombran unidades y flujos.
 fn is_safe_relative(rel: &Path) -> bool {
     let normal = |c: std::path::Component<'_>| match c {
-        std::path::Component::Normal(name) => {
-            name.to_str().is_some_and(|n| !n.is_empty() && !n.contains(['\\', ':']))
-        }
+        std::path::Component::Normal(name) => name.to_str().is_some_and(|n| !n.is_empty() && !n.contains(['\\', ':'])),
         _ => false,
     };
     rel.components().next().is_some() && rel.components().all(normal)
