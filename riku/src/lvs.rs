@@ -437,8 +437,14 @@ fn run_with(_tree: &Tree, pair: &Pair, tools: &Tools, rec: std::sync::Arc<Record
     if !setup.is_file() {
         return Err(tr!("lvs.no_setup", path = setup.display()));
     }
+    for cell in [&layout.cell, &stem] {
+        if !is_spice_name(cell) {
+            return Err(tr!("lvs.bad_cell_name", cell = cell));
+        }
+    }
+    let netgen_arg = |file: &str, cell: &str| format!("{file} {}", tcl_list_element(cell));
     let out = Command::new(&tools.netgen)
-        .args(["-batch", "lvs", &format!("layout.spice {}", layout.cell), &format!("schematic.spice {stem}")])
+        .args(["-batch", "lvs", &netgen_arg("layout.spice", &layout.cell), &netgen_arg("schematic.spice", &stem)])
         .arg(&setup)
         .args(["comp.out", "-json"])
         .current_dir(&work.0)
@@ -627,6 +633,27 @@ pub fn history(
 }
 
 // ─── Netgen ──────────────────────────────────────────────────────────────────
+
+/// Un nombre que cabe en una netlist SPICE como un solo token: no vacío y
+/// sin espacios ni caracteres de control (`.subckt mi amp …` sería la celda
+/// `mi` con un puerto `amp`).
+fn is_spice_name(name: &str) -> bool {
+    !name.is_empty() && !name.chars().any(|c| c.is_whitespace() || c.is_control())
+}
+
+/// `name` como un elemento de lista Tcl: Netgen lee `"archivo celda"` con
+/// `lindex`, y una llave suelta o un `\` romperían la lista. Con cada
+/// carácter especial precedido de `\`, `lindex` devuelve el nombre tal cual.
+fn tcl_list_element(name: &str) -> String {
+    let mut out = String::with_capacity(name.len());
+    for c in name.chars() {
+        if matches!(c, '{' | '}' | '[' | ']' | '$' | '"' | '\\' | ';' | '#') || c.is_whitespace() {
+            out.push('\\');
+        }
+        out.push(c);
+    }
+    out
+}
 
 /// Lee el `comp.json` de Netgen (circuito 1: el layout; 2: el esquemático) y
 /// el veredicto de su `comp.out`.
@@ -956,6 +983,18 @@ LVS Done.
         assert_eq!(from_sch.as_ref(), Some(&want));
         assert_eq!(from_gds.as_ref(), Some(&want));
         assert!(tb.is_none());
+    }
+
+    #[test]
+    fn nombres_para_netgen() {
+        assert!(is_spice_name("ota_v2$1"));
+        for bad in ["", "mi amp", "a\tb", "a\nb"] {
+            assert!(!is_spice_name(bad), "{bad:?}");
+        }
+        assert_eq!(tcl_list_element("inv_1"), "inv_1");
+        assert_eq!(tcl_list_element("a{b"), "a\\{b");
+        assert_eq!(tcl_list_element("$x[y]"), "\\$x\\[y\\]");
+        assert_eq!(tcl_list_element("a\\b\""), "a\\\\b\\\"");
     }
 
     #[test]
