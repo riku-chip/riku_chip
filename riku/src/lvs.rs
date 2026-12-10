@@ -238,12 +238,13 @@ impl Tree {
 /// prefijo de unidad) y ningún `\` ni `:` en sus nombres, que en Windows
 /// separan carpetas o nombran unidades y flujos.
 fn is_safe_relative(rel: &Path) -> bool {
-    rel.components().all(|c| match c {
+    let normal = |c: std::path::Component<'_>| match c {
         std::path::Component::Normal(name) => {
             name.to_str().is_some_and(|n| !n.is_empty() && !n.contains(['\\', ':']))
         }
         _ => false,
-    })
+    };
+    rel.components().next().is_some() && rel.components().all(normal)
 }
 
 // ─── Pares ───────────────────────────────────────────────────────────────────
