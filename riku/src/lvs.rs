@@ -211,7 +211,7 @@ impl Tree {
             }
             // Un árbol armado a mano puede traer `..`, rutas absolutas o
             // `\`: nada de eso puede escribir fuera de la carpeta temporal.
-            let Some(name) = entry.name() else { return git2::TreeWalkResult::Ok };
+            let Ok(name) = entry.name() else { return git2::TreeWalkResult::Ok };
             let rel = Path::new(dir).join(name);
             if !is_safe_relative(&rel) {
                 failed = Some(tr!("lvs.unsafe_path", path = rel.display().to_string()));
